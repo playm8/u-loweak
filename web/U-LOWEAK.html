@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U-LOWEAK</title>
+<style>
+:root{
+  --nuit:#0d1f52; --fond:#081232; --email:#f4f4ef; --creux:#e3e4e2; --trait:#b9bfd0;
+  --gris:#59627f; --moteur:#c8322b; --vert:#1f8a4c;
+  font-family:Verdana,"DejaVu Sans",Geneva,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--fond);color:var(--nuit);padding:20px;display:grid;justify-items:center;align-content:start;gap:14px;font-size:14px;line-height:1.45}
+body[data-moteur="1"]{--moteur:#1f5fd6} body[data-moteur="2"]{--moteur:#8a35c4} body[data-moteur="3"]{--moteur:#0b7f92} body[data-moteur="4"]{--moteur:#946700} body[data-moteur="5"]{--moteur:#4a5270}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,[role=slider]:focus-visible,input:focus-visible{outline:3px solid #f0a92e;outline-offset:3px}
+h1,h2,p{margin:0}
+.barre{width:100%;max-width:1040px;color:#dfe5fa;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.voyant{width:11px;height:11px;border-radius:50%;background:#77809c;flex:none}
+.barre.ok .voyant{background:#46d883}.barre.pb .voyant{background:#ffb13b}
+#etat{flex:1;min-width:230px}
+.cle{background:#fff;color:var(--nuit);font-weight:700;border-radius:6px;padding:9px 16px}
+.cle:hover{background:#dfe5fa}
+.pedale{width:100%;max-width:1040px;background:var(--email);border-radius:16px;padding:12px}
+.cadre{border:3px solid var(--nuit);border-radius:9px;padding:22px 26px 24px}
+.haut{display:grid;grid-template-columns:minmax(300px,1fr) minmax(400px,1.25fr);gap:26px 44px}
+h1{font-size:54px;line-height:1;letter-spacing:-.01em}
+.devise{font-weight:700;margin-top:8px}
+.filets{height:9px;border:solid var(--nuit);border-width:3px 0;margin:16px 0 20px}
+.titre{font-weight:700;font-size:13px;margin:0 0 7px}
+.moteurs{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid var(--nuit);border-radius:8px;overflow:hidden}
+.moteurs button{padding:12px 4px;font-weight:700}
+.moteurs button:not(:nth-child(3n+1)){border-left:3px solid var(--nuit)}
+.moteurs button:nth-child(n+4){border-top:3px solid var(--nuit)}
+.moteurs button:hover{background:var(--creux)}
+.moteurs [aria-checked=true]{background:var(--moteur);color:#fff}
+.leviers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.levier{display:flex;gap:11px;align-items:center;text-align:left;padding:5px 0}
+.levier i{width:42px;height:24px;border:3px solid var(--nuit);border-radius:14px;position:relative;flex:none}
+.levier i::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--nuit);top:3px;left:4px;transition:left .12s}
+.levier[aria-checked=true] i{background:var(--nuit)}.levier[aria-checked=true] i::after{left:20px;background:#fff}
+.tempo{display:flex;align-items:center;gap:14px;margin-top:16px}
+#tap{border:3px solid var(--nuit);border-radius:8px;padding:10px 24px;font-weight:700;touch-action:manipulation}
+#tap:hover{background:var(--creux)}#tap:active{background:var(--nuit);color:#fff}
+.nombre{font-variant-numeric:tabular-nums}
+#bpm{font-size:22px;font-weight:700}
+.potards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;align-content:start}
+.pot{display:grid;align-content:start;justify-items:center;text-align:center;gap:1px}
+.pot [role=slider]{width:98px;height:98px;cursor:ns-resize;touch-action:none;border-radius:50%}
+.pot svg{display:block;width:100%;height:100%}
+.pot b{font-size:14px}.pot small{color:var(--gris);font-size:12px}
+.pot output{font-weight:700;font-variant-numeric:tabular-nums}
+.pot.inactif{opacity:.42}
+.niveaux{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin-top:20px;font-size:12px;font-weight:700}
+.niveau{height:10px;background:var(--creux);border-radius:5px;overflow:hidden}
+.niveau i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--nuit)}
+.niveau.fort i{background:#c8322b}
+.etage{display:grid;grid-template-columns:1fr 1fr;gap:24px 44px;border-top:3px solid var(--nuit);margin-top:26px;padding-top:20px}
+.tete{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;margin-bottom:14px}
+.tete h2{font-size:21px}
+.etage .moteurs{margin-bottom:16px}
+.etage .potards{gap:10px}
+.coupe{opacity:.42}
+#gel{border:3px solid var(--nuit);border-radius:8px;padding:12px;font-weight:700;width:100%;margin-bottom:16px}
+#gel:hover{background:var(--creux)}#gel[aria-pressed=true]{background:#1f5fd6;border-color:#1f5fd6;color:#fff}
+.accord{display:flex;align-items:center;gap:10px;font-size:13px}
+.accord b{font-size:18px;min-width:44px;text-align:center}
+.accord .regle{width:120px;height:10px;border-radius:5px;background:#24366f;position:relative}
+.accord .regle::before{content:"";position:absolute;left:50%;top:-3px;width:2px;height:16px;margin-left:-1px;background:#dfe5fa}
+.accord .regle i{position:absolute;left:50%;top:-3px;width:8px;height:16px;margin-left:-4px;border-radius:3px;background:#ffb13b}
+.accord.juste .regle i,.accord.juste b{background:#46d883;color:#081232}.accord.juste b{border-radius:5px}
+.accord.muet .regle i{visibility:hidden}
+.pieds{display:grid;grid-template-columns:1fr 1fr;gap:26px 44px;border-top:3px solid var(--nuit);margin-top:26px;padding-top:24px}
+.pied{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.champignon{width:126px;height:126px;border-radius:50%;position:relative;touch-action:manipulation;flex:none}
+.champignon svg{position:absolute;inset:0;width:100%;height:100%}
+.champignon span{position:absolute;inset:23px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:linear-gradient(160deg,#fff,#c6cad5);box-shadow:0 3px 0 #8b93ab;user-select:none}
+.champignon:active span{transform:translateY(3px);box-shadow:none}
+.pied h2{font-size:17px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.petit{border:2px solid var(--nuit);border-radius:7px;padding:8px 13px;font-weight:700;font-size:13px;position:relative;overflow:hidden;touch-action:none;user-select:none}
+.petit:hover{background:var(--creux)}
+.petit:disabled{opacity:.38;cursor:default;background:none}
+#spirale.actif{background:var(--moteur);border-color:var(--moteur);color:#fff}
+#effacer::before{content:"";position:absolute;inset:0;background:#c8322b;opacity:.35;transform:scaleX(0);transform-origin:left}
+#effacer.tenu::before{transform:scaleX(1);transition:transform .9s linear}
+.sons{width:100%;max-width:1040px;color:#dfe5fa}
+.sons h2{font-size:15px;margin-bottom:9px}
+.liste{display:flex;flex-wrap:wrap;gap:9px}
+.son{display:flex;border:2px solid #5a6da8;border-radius:7px;overflow:hidden}
+.son button{padding:9px 14px;font-weight:700;font-size:13px}
+.son button:hover{background:#1c2f69}
+.son.choisi{border-color:#fff;background:#1c2f69}
+.son .retirer{padding:9px 11px;border-left:2px solid #5a6da8}
+#garder{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+#garder input{font:inherit;padding:9px 12px;border-radius:7px;border:2px solid #5a6da8;background:#101d47;color:#fff;width:230px}
+#garder input::placeholder{color:#a9b5dc}
+#garder button{border:2px solid #dfe5fa;border-radius:7px;padding:9px 14px;font-weight:700;font-size:13px}
+#garder button:hover{background:#1c2f69}
+.clavier{margin-top:14px;font-size:12px;color:#a9b5dc}
+kbd{font:inherit;font-weight:700;color:#fff}
+@media(max-width:820px){.haut,.pieds,.etage{grid-template-columns:1fr}.cadre{padding:18px 14px}h1{font-size:40px}body{padding:10px}.pot [role=slider]{width:86px;height:86px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#effacer.tenu::before{transition:transform .9s linear!important}}
+</style>
+</head>
+<body data-moteur="0">
+<div class="barre" id="barre">
+  <span class="voyant"></span>
+  <p id="etat" role="status">Pedal not connected. You can already shape your sounds here.</p>
+  <div class="accord muet" id="accord" hidden><span>Tuner</span><b id="note">–</b><span class="regle"><i id="aiguille"></i></span><span id="cpu" class="nombre"></span></div>
+  <button class="cle" id="connecter">Connect the pedal</button>
+</div>
+
+<main class="pedale"><div class="cadre">
+  <div class="haut">
+    <section>
+      <h1>U-LOWEAK</h1>
+      <p class="devise">weak signal, strong echoes<br>feedback &gt; 1.0</p>
+      <div class="filets"></div>
+      <p class="titre" id="t-moteur">Engine</p>
+      <div class="moteurs" role="radiogroup" aria-labelledby="t-moteur">
+        <button role="radio" data-m="0">Dub</button><button role="radio" data-m="1">Lumière</button><button role="radio" data-m="2">Parano</button><button role="radio" data-m="3">Envers</button><button role="radio" data-m="4">8-bit</button><button role="radio" data-m="5">Sub</button>
+      </div>
+      <div class="leviers">
+        <button class="levier" role="switch" id="pingpong"><i></i><span>Stereo ping-pong</span></button>
+        <button class="levier" role="switch" id="autempo"><i></i><span>Echoes in tempo</span></button>
+      </div>
+      <div class="tempo">
+        <button id="tap">Tap</button>
+        <p><span id="bpm" class="nombre">120</span> bpm, <span id="ms" class="nombre">500</span> ms</p>
+      </div>
+    </section>
+    <section>
+      <div class="potards" id="potards"></div>
+      <div class="niveaux">
+        <span>Input</span><div class="niveau" id="n-in"><i></i></div>
+        <span>Output</span><div class="niveau" id="n-out"><i></i></div>
+      </div>
+    </section>
+  </div>
+  <div class="etage">
+    <section id="s-ampli">
+      <div class="tete"><h2>Amp</h2><button class="levier" role="switch" id="ampli"><i></i><span>Amp on</span></button></div>
+      <div class="moteurs" role="radiogroup" aria-label="Amp model"><button role="radio" data-a="0">Clean</button><button role="radio" data-a="1">Crunch</button><button role="radio" data-a="2">Lead</button></div>
+      <div class="potards" id="pots-ampli"></div>
+    </section>
+    <section>
+      <div class="tete"><h2>Reverb</h2><p id="gel-d">It reacts when the effect is ON.</p></div>
+      <button id="gel" aria-pressed="false">Freeze the reverb</button>
+      <div class="potards" id="pots-reverb"></div>
+    </section>
+  </div>
+  <div class="pieds">
+    <section class="pied">
+      <button class="champignon" id="effet" aria-pressed="false"><svg viewBox="0 0 126 126"><circle id="anneau" cx="63" cy="63" r="56" fill="none" stroke-width="8"/></svg><span id="effet-t">OFF</span></button>
+      <div><h2>Effect</h2><p id="effet-d">You hear the amp alone.</p>
+        <div class="actions"><button class="petit" id="spirale">Hold: spiral</button></div></div>
+    </section>
+    <section class="pied">
+      <button class="champignon" id="loop"><svg viewBox="0 0 126 126"><circle cx="63" cy="63" r="56" fill="none" stroke="#cfd3de" stroke-width="8"/><circle id="tour" cx="63" cy="63" r="56" fill="none" stroke-width="8" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 63 63)"/></svg><span id="loop-t">REC</span></button>
+      <div><h2>Looper</h2><p id="loop-d">Empty. Press to record.</p>
+        <div class="actions"><button class="petit" id="stop">Stop</button><button class="petit" id="effacer">Hold: clear</button></div></div>
+    </section>
+  </div>
+</div></main>
+
+<section class="sons">
+  <h2>Sounds</h2>
+  <div class="liste" id="liste"></div>
+  <form id="garder"><input id="nom" maxlength="28" placeholder="Name your sound" aria-label="Name your sound"><button>Keep this sound</button></form>
+  <p class="clavier">Keyboard: <kbd>Space</kbd> effect, <kbd>T</kbd> tap, hold <kbd>S</kbd> spiral, <kbd>L</kbd> looper, <kbd>G</kbd> freeze, <kbd>1</kbd> to <kbd>6</kbd> engines.</p>
+</section>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+// Same numbers as in uloweak_core.h
+const CC = {VR1:20, MOTEUR:26, PINGPONG:27, AUTEMPO:28, EFFET:29, SPIRALE:30, LOOP:31, STOP:32, EFFACER:33, TAP:34,
+            MSB:36, LSB:37, IN:40, OUT:41, LOOPETAT:42, LOOPPOS:43, LOOPSEC:44, CPU:45, VERSION:46, X1:50, AMPLI:56, TYPE:57, GEL:58, NOTE:62, CENTS:63, DEMANDE:119};
+// Knobs 0 to 5: first layer. 6 to 8: amp. 9 to 11: reverb.
+const ccDe = i => i < 6 ? CC.VR1 + i : CC.X1 + i - 6;
+// The displayed state. When connected the pedal is the source of truth; otherwise the page simulates the controls.
+const E = {pots:[38,51,51,64,0,0, 44,64,64,44,64,0], ampli:1, type:0, gel:0, note:0, cents:64, cpu:0, moteur:0, pingpong:0, autempo:0, effet:0, spirale:0, ms:500, msb:3, in:0, out:0, loop:0, pos:0, sec:0};
+let sortie = null, acces = null, connecte = false, attente = 0, sonChoisi = null;
+
+/* ---------- MIDI ---------- */
+function envoyer(cc, v){ if(sortie) try{ sortie.send([0xB0, cc, v]); }catch(e){ perdue(); } }
+function dire(txt, classe){ $('etat').textContent = txt; $('barre').className = 'barre ' + (classe||''); $('connecter').hidden = classe === 'ok'; }
+function perdue(){ sortie = null; connecte = false; clearTimeout(attente); E.in = E.out = E.note = 0; E.spirale = 0; dessiner();
+  dire('Pedal unplugged. Plug the USB cable back in: the page will find it again.', 'pb'); }
+
+async function connecter(){
+  if(!navigator.requestMIDIAccess) return dire('This browser cannot talk to the pedal. Open this page in Edge or Chrome.', 'pb');
+  try{ acces = acces || await navigator.requestMIDIAccess(); }
+  catch(e){ return dire('The browser refused MIDI access. Click the icon left of the address, allow MIDI, then reload the page.', 'pb'); }
+  acces.onstatechange = () => {
+    if(sortie && ![...acces.outputs.values()].some(p => p.id === sortie.id && p.state === 'connected')) perdue();
+    else if(!sortie) chercher();
+  };
+  chercher();
+}
+async function chercher(){
+  const est = p => /daisy|loweak/i.test(p.name || '') && p.state === 'connected';
+  const s = [...acces.outputs.values()].find(est), e = [...acces.inputs.values()].find(est);
+  if(!s || !e) return dire('Pedal not found. Plug the USB cable into the small board (the Seed module), not the big one.', 'pb');
+  dire('Pedal found, talking to it...');
+  sortie = s; e.onmidimessage = recevoir;
+  try{ await e.open(); await s.open(); }
+  catch(x){ sortie = null; e.onmidimessage = null; return dire('Another program is already using the pedal. Close your DAW, then try again.', 'pb'); }
+  envoyer(CC.DEMANDE, 127);
+  clearTimeout(attente);
+  attente = setTimeout(() => { if(!connecte){ sortie = null; e.onmidimessage = null; dire('The pedal is there but does not answer. Flash U-Loweak.bin first, then try again.', 'pb'); } }, 2000);
+}
+const gele = {}; // while a knob is being turned on screen, its echo from the pedal is ignored
+function recevoir(m){
+  const [st, cc, v] = m.data;
+  if((st & 0xF0) !== 0xB0) return;
+  if(cc === CC.VERSION && v < 2){ clearTimeout(attente); sortie = null; m.target.onmidimessage = null; return dire('Your pedal runs LOWEAK, not U-LOWEAK. Flash U-Loweak.bin, then try again.', 'pb'); }
+  if(cc === CC.VERSION && !connecte){ connecte = true; clearTimeout(attente); dire('Connected to U-LOWEAK. The real controls stay live: last one to move wins.', 'ok'); }
+  if(cc >= 20 && cc < 26){ if(!(gele[cc] > performance.now())) E.pots[cc-20] = v; }
+  else if(cc >= CC.X1 && cc < CC.X1+6){ if(!(gele[cc] > performance.now())) E.pots[cc-CC.X1+6] = v; }
+  else if(cc === CC.AMPLI) E.ampli = v > 63;
+  else if(cc === CC.TYPE) E.type = v;
+  else if(cc === CC.GEL) E.gel = v > 63;
+  else if(cc === CC.NOTE) E.note = v;
+  else if(cc === CC.CENTS) E.cents = v;
+  else if(cc === CC.CPU) E.cpu = v;
+  else if(cc === CC.MOTEUR) E.moteur = Math.min(v, 5);
+  else if(cc === CC.PINGPONG) E.pingpong = v > 63;
+  else if(cc === CC.AUTEMPO) E.autempo = v > 63;
+  else if(cc === CC.EFFET) E.effet = v > 63;
+  else if(cc === CC.SPIRALE) E.spirale = v > 63;
+  else if(cc === CC.MSB){ const bas = E.ms & 127; E.msb = v; E.ms = v*128 + bas; }
+  else if(cc === CC.LSB) E.ms = E.msb*128 + v;
+  else if(cc === CC.IN) E.in = v;
+  else if(cc === CC.OUT) E.out = v;
+  else if(cc === CC.LOOPETAT) E.loop = v;
+  else if(cc === CC.LOOPPOS) E.pos = v;
+  else if(cc === CC.LOOPSEC) E.sec = v;
+  dessiner();
+}
+
+/* ---------- Actions ---------- */
+const aEnvoyer = new Map(); let prevu = false;
+function pot(i, v){
+  v = Math.max(0, Math.min(127, Math.round(v)));
+  if(v === E.pots[i]) return;
+  E.pots[i] = v; gele[ccDe(i)] = performance.now() + 300; aEnvoyer.set(ccDe(i), v); sonChoisi = null;
+  if(!prevu){ prevu = true; setTimeout(() => { prevu = false; aEnvoyer.forEach((v, cc) => envoyer(cc, v)); aEnvoyer.clear(); }, 15); }
+  dessiner();
+}
+function moteur(m){ E.moteur = m; envoyer(CC.MOTEUR, m); sonChoisi = null; dessiner(); }
+function type(t){ E.type = t; envoyer(CC.TYPE, t); sonChoisi = null; dessiner(); }
+function bascule(cle, cc){ E[cle] = !E[cle]; envoyer(cc, E[cle] ? 127 : 0); if(cle !== 'effet' && cle !== 'gel') sonChoisi = null; dessiner(); }
+function spirale(on){ if(!!E.spirale === on) return; E.spirale = on; envoyer(CC.SPIRALE, on ? 127 : 0); dessiner(); }
+let dernierTap = 0;
+function tap(){
+  envoyer(CC.TAP, 127);
+  const t = performance.now(), d = t - dernierTap; dernierTap = t;
+  if(!connecte && d > 80 && d <= 2000){ E.ms = Math.round(d); dessiner(); }
+}
+function loop(action){
+  if(!connecte) return dire('The looper lives in the pedal: connect it first.', 'pb');
+  envoyer(action, 127);
+}
+
+/* ---------- Knobs ---------- */
+const pc = p => Math.round(p*100) + ' %', hz = f => (f < 10 ? f.toFixed(1) : Math.round(f)) + ' Hz';
+const NOMS = [
+  ['Wow','Resonance', pc, pc],
+  ['Depth','Speed', pc, p => hz(.1 + p*p*2.9)],
+  ['Saturation','Tremolo', pc, p => hz(1 + p*9)],
+  ['Reverse','Wow', pc, pc],
+  ['Resolution','Sample rate', p => (12 - p*9.5).toFixed(1) + ' bits', p => (48*2**(-p*5.6)).toFixed(1) + ' kHz'],
+  ['Octave down','Octave up', pc, pc]];
+const POTS = [['Time', p => (.05 + p*1.95).toFixed(2) + ' s'], ['Repeats', pc], ['Colour', p => hz(300 + p*p*7700)], ['Echo level', pc], null, null,
+  ['Gain', pc], ['Tone', p => p < .47 ? 'dark' : p > .53 ? 'bright' : 'neutral'], ['Amp volume', pc],
+  ['Reverb level', pc], ['Size', p => (.6*42**p).toFixed(1) + ' s'], ['Shimmer', pc]];
+const infos = i => i < 4 || i > 5 ? POTS[i] : [NOMS[E.moteur][i-4], NOMS[E.moteur][i-2]];
+const pt = (a, r) => { a = (a-90)*Math.PI/180; return (50 + r*Math.cos(a)).toFixed(2) + ' ' + (50 + r*Math.sin(a)).toFixed(2); };
+const arc = p => { const a = -150 + 300*p; return `M${pt(-150,45)}A45 45 0 ${a > 30 ? 1 : 0} 1 ${pt(a,45)}`; };
+const vues = [];
+for(let i = 0; i < 12; i++){
+  const d = document.createElement('div'); d.className = 'pot';
+  d.innerHTML = `<div role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="127"><svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="${arc(1)}" fill="none" stroke="#cfd3de" stroke-width="6" stroke-linecap="round"/><path class="a" fill="none" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="34" fill="#0d1f52"/><circle cx="50" cy="50" r="28" fill="#1a2f6e"/><path class="t" d="M50 18V34" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div><b></b><output></output><small>${i < 6 ? '' : 'SW4 + '}VR${i%6+1}</small>`;
+  $(i < 6 ? 'potards' : i < 9 ? 'pots-ampli' : 'pots-reverb').append(d);
+  const s = d.querySelector('[role=slider]');
+  const v = vues[i] = {d, s, a:d.querySelector('.a'), t:d.querySelector('.t'), nom:d.querySelector('b'), val:d.querySelector('output')};
+  let y0, v0;
+  s.onpointerdown = e => { if(e.button) return; s.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = E.pots[i]; s.focus(); e.preventDefault(); };
+  s.onpointermove = e => { if(s.hasPointerCapture(e.pointerId)) pot(i, v0 + (y0 - e.clientY)*(e.shiftKey ? .2 : .75)); };
+  s.addEventListener('wheel', e => { e.preventDefault(); pot(i, E.pots[i] - Math.sign(e.deltaY)*3); }, {passive:false});
+  s.onkeydown = e => { const k = {ArrowUp:2, ArrowRight:2, ArrowDown:-2, ArrowLeft:-2, PageUp:12, PageDown:-12, Home:-127, End:127}[e.key]; if(k){ e.preventDefault(); pot(i, E.pots[i] + k); } };
+}
+
+/* ---------- Display ---------- */
+const LOOPS = [['REC','Empty. Press to record.'], ['OK','Recording... Press to close the loop.'], ['+','Playing. Press to overdub.'], ['OK','Overdubbing... Press to finish.'], ['PLAY','Stopped. Press to play again.']];
+let demande = false;
+function dessiner(){ if(!demande){ demande = true; requestAnimationFrame(() => { demande = false; peindre(); }); } }
+function peindre(){
+  document.body.dataset.moteur = E.moteur;
+  document.querySelectorAll('[data-m]').forEach(b => { const x = +b.dataset.m === E.moteur; b.setAttribute('aria-checked', x); });
+  document.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-checked', +b.dataset.a === E.type));
+  $('ampli').setAttribute('aria-checked', !!E.ampli); $('s-ampli').querySelectorAll('.moteurs,.potards').forEach(x => x.classList.toggle('coupe', !E.ampli));
+  $('gel').setAttribute('aria-pressed', !!E.gel); $('gel').textContent = E.gel ? 'Reverb frozen. Release' : 'Freeze the reverb';
+  $('gel-d').textContent = E.gel ? 'The pad holds: play over it.' : E.effet ? 'Size at full: a 25 s tail.' : 'It reacts when the effect is ON.';
+  const juste = E.note && Math.abs(E.cents - 64) <= 4;
+  $('accord').hidden = !connecte; $('accord').className = 'accord' + (E.note ? '' : ' muet') + (juste ? ' juste' : '');
+  $('note').textContent = E.note ? ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][E.note % 12] : '–';
+  $('aiguille').style.transform = `translateX(${Math.max(-50, Math.min(50, E.cents - 64))*1.1}px)`;
+  $('cpu').textContent = `CPU ${E.cpu} %`;
+  $('pingpong').setAttribute('aria-checked', !!E.pingpong); $('autempo').setAttribute('aria-checked', !!E.autempo);
+  $('ms').textContent = E.ms; $('bpm').textContent = Math.round(60000/Math.max(E.ms, 1));
+  vues.forEach((v, i) => {
+    const p = E.pots[i]/127, [nom, f] = infos(i), dormant = i === 0 && E.autempo, txt = dormant ? 'in tempo' : f(p);
+    v.a.setAttribute('d', arc(Math.max(p, .0001))); v.a.setAttribute('stroke', E.effet ? getComputedStyle(document.body).getPropertyValue('--moteur') : '#0d1f52');
+    v.t.setAttribute('transform', `rotate(${-150 + 300*p} 50 50)`);
+    v.nom.textContent = nom; v.val.textContent = txt; v.d.classList.toggle('inactif', !!dormant);
+    v.s.setAttribute('aria-label', nom); v.s.setAttribute('aria-valuenow', E.pots[i]); v.s.setAttribute('aria-valuetext', txt);
+  });
+  for(const [id, x] of [['n-in', E.in], ['n-out', E.out]]){ $(id).firstElementChild.style.transform = `scaleX(${x/127})`; $(id).classList.toggle('fort', x > 123); }
+  $('anneau').setAttribute('stroke', E.effet ? getComputedStyle(document.body).getPropertyValue('--moteur') : '#1f8a4c');
+  $('effet').setAttribute('aria-pressed', !!E.effet); $('effet-t').textContent = E.effet ? 'ON' : 'OFF';
+  $('effet-d').textContent = E.effet ? ['Tape echo, warm and dirty.','Chorus and a halo of echoes.','Saturation, tremolo, echoes.','The echoes come back reversed.','The sound of an old console.','One octave below, one above.'][E.moteur] : E.ampli ? 'You hear the amp alone.' : 'Your sound passes through untouched.';
+  $('spirale').classList.toggle('actif', !!E.spirale);
+  const [t, d] = LOOPS[E.loop] || LOOPS[0];
+  $('loop-t').textContent = t; $('loop-d').textContent = d + (E.loop && E.sec ? ` ${E.sec} s.` : '');
+  $('tour').setAttribute('stroke', E.loop === 1 || E.loop === 3 ? '#c8322b' : '#0d1f52');
+  $('tour').setAttribute('stroke-dasharray', (E.loop === 1 ? Math.min(100, E.sec/.9) : E.loop ? E.pos/1.27 : 0) + ' 100');
+  $('tour').style.visibility = E.loop ? '' : 'hidden';
+  $('stop').textContent = E.loop === 4 ? 'Play' : 'Stop';
+  $('stop').disabled = E.loop < 2; $('effacer').disabled = !E.loop;
+  document.querySelectorAll('.son').forEach(s => s.classList.toggle('choisi', s.dataset.nom === sonChoisi));
+}
+
+/* ---------- Sounds ---------- */
+const h = (...x) => x.map(v => Math.round((v-7)*12.7)); // knob positions as clock hours: 7 o'clock = 0, 5 o'clock (17) = full
+// p: first layer, x: amp (gain, tone, volume) then reverb (level, size, shimmer), a: amp model
+const USINE = [
+  {nom:'Clean living room', m:1, a:0, p:h(9,10,12,9,11,9), x:h(10,12,12,11,11,7)},
+  {nom:'Skank roots', m:0, a:0, p:h(11,13,10,12,9,7), x:h(9,13,12,10,10,7)},
+  {nom:'Cathedral', m:1, a:0, p:h(11,12,11,11,12,9), x:h(10,11,12,15,16,14)},
+  {nom:'Bristol wall', m:2, a:1, p:h(12,13,9,12,11,8), x:h(14,10,12,12,13,7)},
+  {nom:'Soaring lead', m:0, a:2, p:h(10,13,11,12,9,7), x:h(13,12,12,12,14,9)},
+  {nom:'Backwards tape', m:3, a:0, p:h(12,13,11,15,17,11), x:h(12,11,12,13,14,9)},
+  {nom:'Game over', m:4, a:1, p:h(9,12,13,12,14,13), x:h(12,13,12,9,9,7)},
+  {nom:'Ghost bass', m:5, a:0, p:h(11,12,9,11,15,8), x:h(11,10,12,11,12,10)}];
+let miens = []; try{ miens = JSON.parse(localStorage.getItem('u-loweak-sons')) || []; }catch(e){}
+const sauver = () => { try{ localStorage.setItem('u-loweak-sons', JSON.stringify(miens)); return true; }catch(e){ return false; } };
+function charger(s){
+  E.pots = [...s.p, ...s.x]; E.ampli = !s.sec; E.type = s.a; E.gel = 0; E.moteur = s.m; E.pingpong = !!s.pp; E.autempo = !!s.t; E.effet = true;
+  E.pots.forEach((v, i) => { gele[ccDe(i)] = performance.now() + 300; envoyer(ccDe(i), v); });
+  envoyer(CC.TYPE, s.a); envoyer(CC.AMPLI, s.sec ? 0 : 127); envoyer(CC.GEL, 0);
+  envoyer(CC.MOTEUR, s.m); envoyer(CC.PINGPONG, s.pp ? 127 : 0);
+  if(s.t){ E.ms = s.ms; envoyer(CC.MSB, s.ms >> 7); envoyer(CC.LSB, s.ms & 127); }
+  envoyer(CC.AUTEMPO, s.t ? 127 : 0); envoyer(CC.EFFET, 127);
+  sonChoisi = s.nom; dessiner();
+}
+function lister(){
+  $('liste').replaceChildren(...[...USINE, ...miens].map(s => {
+    const d = document.createElement('div'); d.className = 'son'; d.dataset.nom = s.nom;
+    const b = document.createElement('button'); b.textContent = s.nom; b.onclick = () => charger(s); d.append(b);
+    if(!USINE.includes(s)){ const x = document.createElement('button'); x.className = 'retirer'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + s.nom);
+      x.onclick = () => { miens = miens.filter(y => y !== s); sauver(); lister(); }; d.append(x); }
+    return d; })); dessiner();
+}
+$('garder').onsubmit = e => {
+  e.preventDefault(); const nom = $('nom').value.trim(); if(!nom) return $('nom').focus();
+  if(USINE.some(s => s.nom === nom)) return dire('A factory sound already has this name. Pick another one.', connecte ? 'ok' : 'pb');
+  miens = miens.filter(s => s.nom !== nom); miens.push({nom, m:E.moteur, pp:+!!E.pingpong, t:+!!E.autempo, ms:E.ms, p:E.pots.slice(0, 6), x:E.pots.slice(6), a:E.type, sec:+!E.ampli});
+  if(!sauver()) dire('This browser blocks saving: this sound will be gone when you close the page.', connecte ? 'ok' : 'pb');
+  sonChoisi = nom; $('nom').value = ''; $('nom').blur(); lister();
+};
+
+/* ---------- Wiring ---------- */
+$('connecter').onclick = connecter;
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => moteur(+b.dataset.m));
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => type(+b.dataset.a));
+$('ampli').onclick = () => bascule('ampli', CC.AMPLI);
+$('gel').onclick = () => bascule('gel', CC.GEL);
+$('pingpong').onclick = () => bascule('pingpong', CC.PINGPONG);
+$('autempo').onclick = () => bascule('autempo', CC.AUTEMPO);
+$('effet').onclick = () => bascule('effet', CC.EFFET);
+$('tap').onpointerdown = tap; $('tap').onclick = e => { if(e.detail === 0) tap(); };
+$('loop').onclick = () => loop(CC.LOOP); $('stop').onclick = () => loop(CC.STOP);
+$('spirale').onpointerdown = e => { $('spirale').setPointerCapture(e.pointerId); spirale(true); };
+for(const n of ['pointerup','pointercancel','lostpointercapture']) $('spirale').addEventListener(n, () => spirale(false));
+let tenue = 0; const lacher = () => { clearTimeout(tenue); $('effacer').classList.remove('tenu'); };
+$('effacer').onpointerdown = () => { $('effacer').classList.add('tenu'); tenue = setTimeout(() => { lacher(); loop(CC.EFFACER); }, 900); };
+for(const n of ['pointerup','pointerleave','pointercancel']) $('effacer').addEventListener(n, lacher);
+const tenirClavier = (b, bas, haut) => { b.addEventListener('keydown', e => { if((e.key === ' ' || e.key === 'Enter') && !e.repeat) bas(); }); b.addEventListener('keyup', e => { if(e.key === ' ' || e.key === 'Enter') haut(); }); };
+tenirClavier($('spirale'), () => spirale(true), () => spirale(false));
+tenirClavier($('effacer'), () => $('effacer').onpointerdown(), lacher);
+addEventListener('keydown', e => {
+  if(e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if(k === ' '){ if(e.target.closest('button')) return; e.preventDefault(); $('effet').click(); }
+  else if(k === 't') tap(); else if(k === 's') spirale(true); else if(k === 'l') $('loop').click(); else if(k === 'g') $('gel').click();
+  else if(/^Digit[1-6]$/.test(e.code)) moteur(+e.code[5] - 1);
+});
+addEventListener('keyup', e => { if(e.key.toLowerCase() === 's') spirale(false); });
+addEventListener('blur', () => spirale(false)); addEventListener('pagehide', () => spirale(false));
+lister(); peindre();
+// If MIDI is already allowed, connect straight away.
+if(navigator.permissions) navigator.permissions.query({name:'midi'}).then(p => { if(p.state === 'granted') connecter(); }).catch(() => {});
+</script>
+</body>
+</html>
