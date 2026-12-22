@@ -10,11 +10,15 @@ An open guitar multi-effect for the Electrosmith Daisy Seed3 Pedal DevKit: an am
 
 It started with guitars gathering dust, and a bare green circuit board on a desk.
 
-The board was a Daisy Seed3 Pedal DevKit: six knobs, three toggles, two footswitches, and nothing inside. The first program written for it was a dub delay. One evening, with the resonance and the repeats both turned all the way up, it started to scream. That squeal is where the name comes from. A guitar is a **weak signal**. Feed it back on itself with a gain above one and it comes back as **strong echoes**, until it eats everything. LOW + WEAK = LOWEAK. The pedal keeps a guard against the squeal now, and one footswitch that deliberately removes it for as long as you hold it. That one is called the spiral.
+The board was a Daisy Seed3 Pedal DevKit: six knobs, three toggles, two footswitches, and nothing inside. It needed a sound, and it needed a name.
 
-Then came the question every builder asks at 6 pm on a Tuesday: *doesn't this already exist?* It does, in pieces. There are wonderful open Daisy pedals out there, and even Linus Torvalds has built a guitar pedal that is tuned from a web page. But none of them ran on this board, with these sounds. So LOWEAK grew a **U**, for Ultimate: an amp in front, a cathedral behind, three stranger engines, a tuner, and a memory.
+The name is two words pushed together: **low** and **weak**. I like those words, and I like the contradiction even more, because nothing this pedal does is low or weak. A guitar is a **weak signal**. Feed it back on itself with a gain above one and it comes back as **strong echoes**, until it eats everything.
 
-It is tuned for dub, for the Bristol sound, for anything that likes its echoes dark and a little unstable. It is not locked to a style. Turn the knobs.
+That is exactly what happened the first evening. With the resonance and the repeats both turned all the way up, the delay started to scream. The pedal keeps a guard against that squeal now, and one footswitch that deliberately removes it for as long as you hold it. That one is called the spiral.
+
+Then came the question every builder asks sooner or later: *doesn't this already exist?* It does, in pieces. There are wonderful open Daisy pedals out there, and even Linus Torvalds has built a guitar pedal that is tuned from a web page. But none of them ran on this board, with these sounds. So LOWEAK grew a **U**, for Ultimate: an amp in front, a cathedral behind, three stranger engines, a tuner, and a memory.
+
+It likes its echoes dark and a little unstable, but it is not locked to a style. Turn the knobs.
 
 ## What is inside
 
