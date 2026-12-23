@@ -202,6 +202,7 @@ async function connecter(){
   chercher();
 }
 async function chercher(){
+  if(connecte && sortie && sortie.state === 'connected') return dire('Connected to U-LOWEAK. The real controls stay live: last one to move wins.', 'ok');
   const est = p => /daisy|loweak/i.test(p.name || '') && p.state === 'connected';
   const s = [...acces.outputs.values()].find(est), e = [...acces.inputs.values()].find(est);
   if(!s || !e) return dire('Pedal not found. Plug the USB cable into the small board (the Seed module), not the big one.', 'pb');
@@ -218,7 +219,7 @@ function recevoir(m){
   const [st, cc, v] = m.data;
   if((st & 0xF0) !== 0xB0) return;
   if(cc === CC.VERSION && v < 2){ clearTimeout(attente); sortie = null; m.target.onmidimessage = null; return dire('Your pedal runs LOWEAK, not U-LOWEAK. Flash U-Loweak.bin, then try again.', 'pb'); }
-  if(cc === CC.VERSION && !connecte){ connecte = true; clearTimeout(attente); dire('Connected to U-LOWEAK. The real controls stay live: last one to move wins.', 'ok'); }
+  if(cc === CC.VERSION){ connecte = true; clearTimeout(attente); dire('Connected to U-LOWEAK. The real controls stay live: last one to move wins.', 'ok'); }
   if(cc >= 20 && cc < 26){ if(!(gele[cc] > performance.now())) E.pots[cc-20] = v; }
   else if(cc >= CC.X1 && cc < CC.X1+6){ if(!(gele[cc] > performance.now())) E.pots[cc-CC.X1+6] = v; }
   else if(cc === CC.AMPLI) E.ampli = v > 63;
